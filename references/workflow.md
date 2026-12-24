@@ -46,6 +46,11 @@ was missed.
 - If the old glyphs are anti-aliased or shadowed, set `mask_mode: dark` (dark text on light
   fill) or `light` (light text on dark fill), or widen the box slightly.
 - Never use `mask_mode: rect` near borders or arrows.
+- If a generative image / editing model is available and the background is photographic or
+  strongly textured, use it **only** to generate a background-only patch for the target
+  rectangle (no text, no arrows, preserve colours/lighting), composite that patch, then run
+  `label_editor.py` with `bg` set or a prepared background to render exact characters.
+  Never let the generative model write the final text or redraw surrounding graphics.
 
 ## 4. Typography and layout
 

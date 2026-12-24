@@ -21,6 +21,17 @@ routinely misspells text; that loses points on all four rubric dimensions. Inste
 The bundled `label_editor.py` implements this with Pillow + NumPy (OpenCV optional), no
 network calls, no credentials, and a built-in pixel-preservation audit.
 
+**Where a generative image / image-editing model fits:** if the runtime provides a
+text-to-image or image-editing model and the old label sits on a complex textured /
+photographic background that simple reconstruction cannot restore cleanly, call the model
+**only** to inpaint the background inside the target label rectangle (prompt: restore only
+the surrounding background, no text, no arrows, no shapes, exact same colours and lighting),
+then paste that patch into the original image and render the exact new characters with
+`label_editor.py`. Never ask a generative model to output the final text directly: it can
+misspell words, drop superscripts/subscripts/units, change the language, and alter arrows
+or colours outside the target. Generative output is a *background patch candidate* only;
+the exact string and the non-target pixels always come from the input and the editor.
+
 ## Snapshot of runtime paths (Harbor)
 
 | Item | Path |
@@ -63,6 +74,10 @@ Read the FULL text of `/input/task.md`, `/input/case.json`, `/input/capability_s
   surrounding background; do not touch neighbouring shapes, arrows or numbers.
 - Never delete a scientific qualifier, subscript, superscript, unit or symbol to save space.
   If labels become long, use wrapping and a smaller font within the allowed range instead.
+- Leave all non-target labels, numbers, symbols, colours, line styles, arrows, legends and
+  layout untouched — do not re-render or "tidy up" text that was not listed for modification.
+- Generate only the language version requested by the case; do **not** produce an extra
+  Chinese or English version alongside it unless the case explicitly asks for bilingual.
 
 ### 2. Build `/app/work/edit_plan.json`
 
