@@ -421,7 +421,8 @@ def render_text_lines(canvas: Image.Image, box: tuple[int, int, int, int],
             tx = pl * scale + max(0, (avail_w * scale - w) // 2)
         dr.text((tx, y), ln, font=sfont, fill=(*color, 255), stroke_width=0)
         y += line_h
-    layer = layer.resize((x2 - x1, y2 - y1), Image.Resampling.LANCZOS)
+    lanczos = getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.BICUBIC)
+    layer = layer.resize((x2 - x1, y2 - y1), lanczos)
     return {
         "layer": layer,
         "max_line_w": max_line_w / scale,
