@@ -13,6 +13,7 @@ No network access, no generative model, no credentials required.
 from __future__ import annotations
 
 import argparse
+import functools
 import glob
 import json
 import math
@@ -63,7 +64,8 @@ FONT_CANDIDATES_LATIN = [
 _FONT_CACHE: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
 
 
-def discover_fonts(extra_dirs: list[str] | None = None) -> list[str]:
+@functools.lru_cache(maxsize=32)
+def discover_fonts(extra_dirs: tuple[str, ...] = ()) -> list[str]:
     found: list[str] = []
     roots = [
         "/usr/share/fonts",
@@ -90,7 +92,8 @@ def pick_font(text: str, bold: bool = False, font_rules: dict | None = None,
     explicit = rules.get("font_path") or rules.get("font_file")
     if explicit and os.path.isfile(str(explicit)):
         return str(explicit)
-    candidates = discover_fonts(extra_dirs)
+    rule_dirs = tuple(rules.get("font_dirs") or ())
+    candidates = discover_fonts(tuple(extra_dirs or ()) + rule_dirs)
     need_cjk = bool(CJK_RE.search(text))
     family = str(rules.get("font_family") or rules.get("family") or "").lower()
     zh_family = str(rules.get("zh_font") or rules.get("cjk_font") or "").lower()

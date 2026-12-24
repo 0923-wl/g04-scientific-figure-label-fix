@@ -109,6 +109,16 @@ def collect_edit_hints(obj: Any, path: str = "", out: list[dict] | None = None) 
     return out
 
 
+def find_input(in_dir: Path, name: str) -> Path:
+    direct = in_dir / name
+    if direct.is_file():
+        return direct
+    for cand in sorted(in_dir.rglob(name)):
+        if cand.is_file():
+            return cand
+    return direct
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input-dir", default="/input")
@@ -117,11 +127,12 @@ def main() -> int:
     args = ap.parse_args()
 
     in_dir = Path(args.input_dir)
-    case = load_json(in_dir / "case.json") or {}
-    scope = load_json(in_dir / "capability_scope.json") or {}
-    font_rules = load_json(in_dir / "font_rules.json") or {}
-    terms = load_json(in_dir / "terms.json") or {}
-    task_md = (in_dir / "task.md").read_text(encoding="utf-8-sig") if (in_dir / "task.md").is_file() else ""
+    case = load_json(find_input(in_dir, "case.json")) or {}
+    scope = load_json(find_input(in_dir, "capability_scope.json")) or {}
+    font_rules = load_json(find_input(in_dir, "font_rules.json")) or {}
+    terms = load_json(find_input(in_dir, "terms.json")) or {}
+    task_path = find_input(in_dir, "task.md")
+    task_md = task_path.read_text(encoding="utf-8-sig") if task_path.is_file() else ""
 
     text_blob = task_md + "\n" + json.dumps(case.get("title", ""), ensure_ascii=False)
     language = detect_language(text_blob, scope)

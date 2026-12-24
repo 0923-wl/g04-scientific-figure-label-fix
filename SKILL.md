@@ -112,6 +112,9 @@ Box rules:
 - If the harness has no image-view tool, run `python /skills/weekly-skill/locate_text.py`
   to obtain OCR / projection-based candidate boxes, then match them against the old-text
   strings from `task.md` and confirm by cropping the region with Pillow.
+- If Chinese text is required, check font availability once with `fc-list :lang=zh` (or
+  locate `msyh.ttc` / `simhei.ttf` on Windows). If no CJK font exists, try installing one
+  before rendering; otherwise report the limitation honestly rather than shipping tofu boxes.
 - Optional per-edit overrides: `lines` (explicit line breaks), `min_font_size`, `color`
   (`#RRGGBB`), `bg` (`auto` / solid `#RRGGBB` / `inpaint`), `erase` (`auto` / `fill` /
   `inpaint`), `mask_mode` (`contrast` / `dark` / `light` / `rect`), `align`
